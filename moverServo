@@ -1,0 +1,53 @@
+import cyberpi
+import time
+
+# Velocidad y duración de cada "pasada"
+VELOCIDAD = 30    # qué tan lejos de 90 → más lejos = más rápido (ej: 60 o 120)
+DURACION  = 0.6   # segundos que dura cada pasada (ajustá según el arco que querés)
+PAUSA     = 0.05  # pausa entre pasadas
+
+cyberpi.display.clear()
+cyberpi.display.show_label("LIMPIAPARABRISAS", 14, "top_mid")
+time.sleep(1)
+
+corriendo = True
+
+while True:
+
+    if corriendo:
+        # Pasada hacia la derecha
+        cyberpi.led.on(0, 255, 0)
+        cyberpi.display.show_label(">>> derecha", 16, "center")
+        cyberpi.pocket.servo_set(90 + VELOCIDAD, 's1')
+        time.sleep(DURACION)
+
+        # Freno breve entre pasadas
+        cyberpi.pocket.servo_set(90, 's1')
+        time.sleep(PAUSA)
+
+        # Pasada hacia la izquierda
+        cyberpi.led.on(0, 0, 255)
+        cyberpi.display.show_label("<<< izquierda", 16, "center")
+        cyberpi.pocket.servo_set(90 - VELOCIDAD, 's1')
+        time.sleep(DURACION)
+
+        # Freno breve entre pasadas
+        cyberpi.pocket.servo_set(90, 's1')
+        time.sleep(PAUSA)
+
+    # Botón A: pausar/reanudar
+    if cyberpi.controller.is_press("a"):
+        corriendo = not corriendo
+        if not corriendo:
+            cyberpi.pocket.servo_set(90, 's1')  # frenar
+            cyberpi.led.on(255, 0, 0)
+            cyberpi.display.show_label("PAUSADO", 16, "center")
+        time.sleep(0.4)  # antirrebote
+
+    # Botón B: frenar inmediato
+    if cyberpi.controller.is_press("b"):
+        corriendo = False
+        cyberpi.pocket.servo_set(90, 's1')
+        cyberpi.led.on(255, 0, 0)
+        cyberpi.display.show_label("STOP", 16, "center")
+        time.sleep(0.4)
