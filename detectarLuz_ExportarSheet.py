@@ -23,7 +23,7 @@ time.sleep(1)
 while True:
     try:
         # 1. Leer Luz (Sensor integrado)
-        valor_luz = cyberpi.get_light() 
+        valor_luz = cyberpi.get_brightness()
         
         # 2. Mostrar en pantalla del CyberPi
         cyberpi.console.clear()
